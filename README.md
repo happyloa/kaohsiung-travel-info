@@ -12,7 +12,7 @@
 
 ## 開發
 
-需要 Node.js 24 與 npm 12（確切版本見 `.node-version` 與 `package.json` 的 `packageManager`）。
+使用 Node.js 24 與 npm 12（確切版本見 `.node-version` 與 `package.json` 的 `packageManager`）。
 
 ```bash
 npm ci
@@ -20,8 +20,8 @@ npm run dev      # 開發伺服器
 npm run verify   # 型別檢查、正式建置、安全檢查
 ```
 
-- 型別檢查由 `svelte-check --tsgo` 使用 TypeScript 7；`typescript` 套件維持 6.x，因 SvelteKit 3 的 peer dependency 仍要求 TypeScript 6。`@types/node` 對應 Node 24。
-- `npm run audit` 只放行 deepmerge 的 [GHSA-gcqx-w48m-w2h4](https://github.com/advisories/GHSA-gcqx-w48m-w2h4) 及僅因它被標記的上游套件。對應的 [CVE-2026-93753](https://github.com/CVEProject/cvelistV5/blob/main/cves/2026/93xxx/CVE-2026-93753.json) 已於 2026-11-02 遭 CNA 撤銷，但 GitHub 尚未撤回公告，因此 `npm audit` 仍列出 4 個 low。其他漏洞一律讓驗證失敗；公告撤回後即可刪除 `scripts/audit.ts` 的例外。
+- 型別檢查由 `svelte-check --tsgo` 使用 TypeScript 7（`@typescript/native` 別名）；`typescript` 套件維持 6.x，因 SvelteKit 3 與 svelte-check 的 peer dependency 仍要求 TypeScript 6。`@types/node` 對應 Node 24。
+- `@sveltejs/adapter-cloudflare` 固定在 8.0.2。8.0.3 起新增依賴 `@cloudflare/vite-plugin`，其 1.72.0 版鎖定有漏洞的 `ws` 8.22.0（[GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr)），等它的穩定版修正後再升級。9.x 已移除 Cloudflare Pages 支援，升到 9 之前要先改用 Workers 部署。
 
 ## 資料
 
@@ -33,7 +33,7 @@ npm run verify   # 型別檢查、正式建置、安全檢查
 npm run assets:sync
 ```
 
-重新產生景點照片、首圖、圖示與字型分段，需一併提交 `src/lib/media.json`、`static/images/`、`src/lib/assets/`。正式建置直接使用已提交的檔案，不需下載。首圖、favicon、GitHub 圖示的原始檔在 `src/lib/assets/images/`，不會部署。
+重新產生景點照片、首圖、圖示與字型分段，需一併提交 `src/lib/media.json`、`static/images/`、`src/lib/assets/`。正式建置直接使用已提交的檔案，不需下載。原始檔不會部署：首圖、favicon、GitHub 圖示在 `src/lib/assets/images/`，字型在 `src/lib/assets/noto-sans-tc-subset.woff2`。
 
 - 景點照片預先裁成卡片比例 20:9，輸出 480／800 px AVIF 並附 WebP 備援；首圖輸出 640／800／1280 px AVIF 與 WebP。資料集出現未收錄的照片時改用原圖網址。
 - 思源黑體依介面文字及每 12 筆景點文字分段，保留 400–700 字重，未及時載入時使用系統字型。授權見 `static/fonts/OFL.txt`。
@@ -51,11 +51,11 @@ npm run assets:sync
 | TBT／CLS              | ≤ 20 ms／0 | 0 ms／0 |
 | 傳輸量                |     457 KB |  325 KB |
 
-手機 LCP 仍略高於 2.5 秒目標。首圖約 140 ms 即下載完成，但本機無頭 Chrome 以軟體光柵化，約 300 ms 才呈現畫面，模擬節流再放大此延遲；圖片傳輸量減半後 LCP 沒有明顯變化。正式網站請以真實使用者數據為準。
+手機 LCP 仍略高於 2.5 秒目標。首圖約 140 ms 即下載完成，但本機無頭 Chrome 以軟體光柵化，約 300 ms 才呈現畫面，模擬節流再放大此延遲；圖片傳輸量減半後 LCP 沒有明顯變化。
 
 ## 部署
 
 - Cloudflare Pages 建置指令 `npm run build`，輸出目錄 `.svelte-kit/cloudflare`。
-- 安全標頭由 `src/hooks.server.ts` 加入；CSP 使用每次請求的 nonce，主題腳本於繪製前執行。
+- 安全標頭由 `src/hooks.server.ts` 加入。CSP 設定在 `vite.config.ts`，以每次請求的 nonce 放行 `src/app.html` 在繪製前套用深淺色的主題腳本。
 - CSS 一律內嵌於 HTML，首屏不必等待外部樣式表（`vite.config.ts` 的 `inlineStyleThreshold`）。
 - 靜態檔不經 Worker（`vite.config.ts` 的 `routes.exclude`），`/images/*` 的長效快取寫在根目錄 `_headers`。

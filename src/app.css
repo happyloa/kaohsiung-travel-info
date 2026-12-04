@@ -4,7 +4,7 @@
 /* 啟用 Tailwind CSS 4 的 dark mode class selector */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* 深淺色模式背景變數（app.html 使用） */
+/* 深淺色模式背景與文字色變數 */
 :root {
   --bg-primary: #eff6ff;
   --text-primary: #172554;
@@ -15,7 +15,7 @@
   --text-primary: #dbeafe;
 }
 
-/* 全域背景與文字色（原為 app.html 的 inline style，移至此處以相容 CSP） */
+/* 全域背景與文字色 */
 body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
@@ -28,7 +28,9 @@ body {
   }
 
   .font-noto {
-    font-family: "Noto Sans TC Subset", system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    font-family:
+      "Noto Sans TC Subset", system-ui, "PingFang TC", "Microsoft JhengHei",
+      sans-serif;
   }
 }
 
